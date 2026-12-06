@@ -1,4 +1,4 @@
-const CACHE = "duck-toss-v1";
+const CACHE = "duck-toss-v2";
 const FILES = [
   "./",
   "./index.html",
