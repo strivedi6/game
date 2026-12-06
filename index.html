@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Duck Toss</title>
+<meta name="theme-color" content="#1a1b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duck Toss">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#1a1b3a; --card:#25275a; --card2:#2f3270; --text:#fff; --muted:#a9acd8;
+  --yellow:#ffcd28; --pink:#e94596; --purple:#7a45e6; --green:#36d399; --red:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 28px);min-height:100vh}
+h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.5px}
+h2{font-size:15px;margin:22px 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 6px;font-size:15px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.btn{display:block;width:100%;padding:16px;border-radius:16px;background:var(--yellow);color:#2a2200;font-weight:800;font-size:18px}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:var(--card2);color:var(--text);font-weight:700;font-size:16px;padding:13px}
+.btn.small{display:inline-block;width:auto;padding:10px 16px;font-size:15px}
+.row{display:flex;gap:10px;align-items:center}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepper button{width:52px;height:52px;border-radius:14px;background:var(--card2);font-size:28px;font-weight:700}
+.stepper .val{font-size:34px;font-weight:800}
+input[type=text]{width:100%;padding:14px;border-radius:12px;border:2px solid transparent;background:var(--card2);color:var(--text);font:inherit;font-size:17px;margin-bottom:8px;outline:none}
+input[type=text]:focus{border-color:var(--yellow)}
+.chips{display:flex;gap:8px}
+.chip{flex:1;padding:14px 0;border-radius:14px;background:var(--card2);font-size:20px;font-weight:800}
+.chip.on{background:var(--yellow);color:#2a2200}
+.legend{display:flex;gap:8px;margin:10px 0 2px}
+.legend div{flex:1;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:700;line-height:1.25}
+.legend b{display:block;font-size:20px}
+.l2{background:rgba(122,69,230,.35)} .l1{background:rgba(233,69,150,.35)} .l0{background:rgba(255,255,255,.12)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pill{background:var(--card2);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;color:var(--muted)}
+.dots{display:flex;gap:6px;margin:6px 0 14px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--card2)}
+.dots i.done{background:var(--green)} .dots i.now{background:var(--yellow)}
+.who{font-size:30px;font-weight:800;margin:0}
+.duck{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.duck .lbl{width:58px;font-weight:700;color:var(--muted);font-size:14px}
+.seg{flex:1;display:flex;gap:6px}
+.seg button{flex:1;padding:14px 0;border-radius:12px;background:var(--card2);font-weight:800;font-size:15px;line-height:1.1}
+.seg button small{display:block;font-weight:600;font-size:11px;opacity:.8;margin-top:2px}
+.seg button.s2.on{background:var(--purple)} .seg button.s1.on{background:var(--pink)} .seg button.s0.on{background:#fff;color:#222}
+.turnTotal{text-align:center;font-size:15px;color:var(--muted);margin:2px 0 12px}
+.turnTotal b{color:var(--yellow);font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 6px;text-align:center}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td:first-child,th:first-child{text-align:left;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr+tr td{border-top:1px solid rgba(255,255,255,.08)}
+td.tot{font-weight:800;color:var(--yellow);font-size:17px}
+tr.cur td:first-child{color:var(--yellow);font-weight:800}
+.winner{text-align:center;padding:24px 10px 10px}
+.winner .trophy{font-size:64px}
+.winner h1{font-size:34px}
+.rank{display:flex;align-items:center;gap:12px;padding:12px 4px}
+.rank+.rank{border-top:1px solid rgba(255,255,255,.08)}
+.rank .pos{width:34px;font-size:22px;text-align:center}
+.rank .nm{flex:1;font-weight:700;font-size:18px}
+.rank .pt{font-size:24px;font-weight:800;color:var(--yellow)}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.linkbtn{background:none;color:var(--muted);text-decoration:underline;font-size:14px;padding:10px;width:100%}
+.hint{background:rgba(255,205,40,.12);border:1px solid rgba(255,205,40,.35);border-radius:14px;padding:12px;font-size:14px;color:#ffe9a0;margin-top:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "duckToss.v1";
+var DUCKS = 3, MAX_ROUNDS = 5, MAX_PLAYERS = 6;
+var POINTS = [2,1,0]; // inside small circle, ring, outside
+
+var S = load() || { screen:"setup", names:["Player 1","Player 2"], rounds:3, game:null, draft:[null,null,null] };
+var $app = document.getElementById("app");
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function buzz(){ if(navigator.vibrate) navigator.vibrate(12); }
+function sum(a){ return a.reduce(function(x,y){return x+y;},0); }
+
+/* ---------- game helpers ---------- */
+function totals(){
+  var g=S.game, t=g.names.map(function(){return 0;});
+  g.turns.forEach(function(turn,i){ t[g.schedule[i].p]+=sum(turn); });
+  return t;
+}
+function roundLabel(r){ return r>=S.game.rounds ? "TB" : "R"+(r+1); }
+function maxRoundIdx(){ return Math.max.apply(null,S.game.schedule.map(function(s){return s.r;})); }
+function finished(){ return S.game.turns.length >= S.game.schedule.length; }
+
+function startGame(){
+  var names = S.names.map(function(n,i){ return (n||"").trim() || ("Player "+(i+1)); });
+  var schedule=[];
+  for(var r=0;r<S.rounds;r++) for(var p=0;p<names.length;p++) schedule.push({r:r,p:p});
+  S.game = { names:names, rounds:S.rounds, schedule:schedule, turns:[] };
+  S.draft=[null,null,null]; S.screen="play"; save(); render();
+}
+
+function saveTurn(){
+  if(S.draft.some(function(d){return d===null;})) return;
+  S.game.turns.push(S.draft.slice());
+  S.draft=[null,null,null];
+  S.screen = finished() ? "result" : "play";
+  buzz(); save(); render(); window.scrollTo(0,0);
+}
+
+function undo(){
+  if(!S.game.turns.length) return;
+  var last=S.game.turns.pop();
+  var main=S.game.rounds*S.game.names.length;
+  if(S.game.turns.length<main) S.game.schedule=S.game.schedule.slice(0,main);
+  // drop an unplayed tie-break schedule if we undo back into the main game
+  S.draft=last.slice();
+  S.screen="play"; save(); render();
+}
+
+function tieBreak(){
+  var t=totals(), best=Math.max.apply(null,t), r=maxRoundIdx()+1;
+  t.forEach(function(v,p){ if(v===best) S.game.schedule.push({r:r,p:p}); });
+  S.draft=[null,null,null]; S.screen="play"; save(); render(); window.scrollTo(0,0);
+}
+
+function playAgain(){
+  var n=S.game.names.slice();
+  S.names=n; S.rounds=S.game.rounds; startGame();
+}
+function newGame(){ S.game=null; S.screen="setup"; S.draft=[null,null,null]; save(); render(); }
+
+/* ---------- views ---------- */
+function legend(){
+  return '<div class="legend">'+
+   '<div class="l2"><b>2</b>Inside small circle</div>'+
+   '<div class="l1"><b>1</b>Big circle only</div>'+
+   '<div class="l0"><b>0</b>Outside</div></div>';
+}
+
+function viewSetup(){
+  var h='<h1>🦆 Duck Toss</h1><p class="sub">Score tracker &mdash; '+DUCKS+' ducks per player</p>'+legend();
+  h+='<h2>Players</h2><div class="card"><div class="stepper">'+
+     '<button data-a="pminus" aria-label="Fewer players">−</button>'+
+     '<div class="val">'+S.names.length+'</div>'+
+     '<button data-a="pplus" aria-label="More players">+</button></div></div>';
+  h+='<div class="card">';
+  S.names.forEach(function(n,i){
+    h+='<input type="text" data-name="'+i+'" value="'+esc(n).replace(/"/g,"&quot;")+'" maxlength="20" placeholder="Player '+(i+1)+'" autocomplete="off">';
+  });
+  h+='</div><h2>Rounds (max '+MAX_ROUNDS+')</h2><div class="chips">';
+  for(var r=1;r<=MAX_ROUNDS;r++) h+='<button class="chip'+(S.rounds===r?' on':'')+'" data-a="rounds" data-v="'+r+'">'+r+'</button>';
+  h+='</div><div class="stack"><button class="btn" data-a="start">Start game</button></div>';
+  return h;
+}
+
+function viewPlay(){
+  var g=S.game, i=g.turns.length, cur=g.schedule[i], t=totals();
+  var h='<div class="top"><span class="pill">'+(cur.r>=g.rounds?'Tie-break':'Round '+(cur.r+1)+' of '+g.rounds)+'</span>'+
+        '<span class="pill">Turn '+(i+1)+' / '+g.schedule.length+'</span></div><div class="dots">';
+  g.schedule.forEach(function(s,k){ h+='<i class="'+(k<i?'done':k===i?'now':'')+'"></i>'; });
+  h+='</div><p class="sub">Now throwing</p><p class="who">'+esc(g.names[cur.p])+'</p><div style="height:14px"></div>';
+  h+='<div class="card">';
+  for(var d=0;d<DUCKS;d++){
+    h+='<div class="duck"><div class="lbl">Duck '+(d+1)+'</div><div class="seg">'+
+      segBtn(d,2,'Inside','small')+segBtn(d,1,'Big','circle')+segBtn(d,0,'Out','side')+'</div></div>';
+  }
+  var ds=S.draft, done=ds.every(function(x){return x!==null;});
+  h+='</div><div class="turnTotal">This turn: <b>'+sum(ds.map(function(x){return x||0;}))+'</b> pts</div>';
+  h+='<button class="btn" data-a="save"'+(done?'':' disabled')+'>'+(done?'Save turn':'Mark all '+DUCKS+' ducks')+'</button>';
+  h+='<h2>Scoreboard</h2><div class="card">'+table(cur.p)+'</div>';
+  h+='<div class="row" style="margin-top:6px">'+
+     (i>0?'<button class="btn ghost" data-a="undo">↩ Undo last turn</button>':'')+
+     '<button class="btn ghost" data-a="finish">End game</button></div>';
+  return h;
+}
+function segBtn(d,pts,l1,l2){
+  var on = S.draft[d]===pts ? ' on':'';
+  return '<button class="s'+pts+on+'" data-a="duck" data-d="'+d+'" data-v="'+pts+'">'+pts+'<small>'+l1+' '+l2+'</small></button>';
+}
+
+function table(curP){
+  var g=S.game, t=totals(), mr=maxRoundIdx();
+  var h='<table><tr><th>Player</th>';
+  for(var r=0;r<=mr;r++) h+='<th>'+roundLabel(r)+'</th>';
+  h+='<th>Total</th></tr>';
+  g.names.forEach(function(n,p){
+    h+='<tr'+(p===curP?' class="cur"':'')+'><td>'+esc(n)+'</td>';
+    for(var r=0;r<=mr;r++){
+      var idx=-1;
+      g.schedule.forEach(function(s,k){ if(s.p===p && s.r===r) idx=k; });
+      h+='<td>'+(idx>=0 && idx<g.turns.length ? sum(g.turns[idx]) : '·')+'</td>';
+    }
+    h+='<td class="tot">'+t[p]+'</td></tr>';
+  });
+  return h+'</table>';
+}
+
+function viewResult(){
+  var g=S.game, t=totals(), best=Math.max.apply(null,t);
+  var winners=[]; t.forEach(function(v,p){ if(v===best) winners.push(p); });
+  var order=g.names.map(function(n,p){return p;}).sort(function(a,b){return t[b]-t[a];});
+  var h='<div class="winner">';
+  if(winners.length===1){
+    h+='<div class="trophy">🏆</div><p class="sub">Winner</p><h1>'+esc(g.names[winners[0]])+'</h1><p class="sub">'+best+' points</p>';
+  } else {
+    h+='<div class="trophy">🤝</div><p class="sub">It\'s a tie at '+best+' points</p><h1>'+winners.map(function(p){return esc(g.names[p]);}).join(' &amp; ')+'</h1>';
+  }
+  h+='</div><div class="card">';
+  var medals=["🥇","🥈","🥉"], pos=0, prev=null;
+  order.forEach(function(p,k){
+    if(t[p]!==prev){ pos=k; prev=t[p]; }
+    h+='<div class="rank"><div class="pos">'+(medals[pos]||(pos+1))+'</div><div class="nm">'+esc(g.names[p])+'</div><div class="pt">'+t[p]+'</div></div>';
+  });
+  h+='</div><h2>Round by round</h2><div class="card">'+table(-1)+'</div><div class="stack">';
+  if(winners.length>1 && finished()) h+='<button class="btn" data-a="tie">Tie-break round ('+winners.map(function(p){return esc(g.names[p]);}).join(', ')+')</button>';
+  h+='<button class="btn'+(winners.length>1?' ghost':'')+'" data-a="again">Play again (same players)</button>'+
+     '<button class="btn ghost" data-a="new">New game</button>'+
+     '<button class="linkbtn" data-a="undo">Made a mistake? Undo last turn</button></div>';
+  return h;
+}
+
+function render(){
+  if(S.screen==="setup" || !S.game) $app.innerHTML=viewSetup();
+  else if(S.screen==="result") $app.innerHTML=viewResult();
+  else $app.innerHTML=viewPlay();
+}
+
+/* ---------- events ---------- */
+$app.addEventListener("input", function(e){
+  var i=e.target.getAttribute("data-name");
+  if(i!==null){ S.names[+i]=e.target.value; save(); }
+});
+$app.addEventListener("click", function(e){
+  var b=e.target.closest("[data-a]"); if(!b) return;
+  var a=b.getAttribute("data-a");
+  if(a==="pplus" && S.names.length<MAX_PLAYERS){ S.names.push("Player "+(S.names.length+1)); }
+  else if(a==="pminus" && S.names.length>1){ S.names.pop(); }
+  else if(a==="rounds"){ S.rounds=+b.getAttribute("data-v"); }
+  else if(a==="start"){ return startGame(); }
+  else if(a==="duck"){ S.draft[+b.getAttribute("data-d")]=+b.getAttribute("data-v"); buzz(); }
+  else if(a==="save"){ return saveTurn(); }
+  else if(a==="undo"){ return undo(); }
+  else if(a==="finish"){ if(confirm("End the game now and show the winner?")){ S.screen="result"; S.draft=[null,null,null]; save(); return render(); } return; }
+  else if(a==="tie"){ return tieBreak(); }
+  else if(a==="again"){ return playAgain(); }
+  else if(a==="new"){ return newGame(); }
+  save(); render();
+});
+
+render();
+if("serviceWorker" in navigator){ window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+})();
+</script>
+</body>
+</html>
