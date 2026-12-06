@@ -88,14 +88,15 @@ tr.cur td:first-child{color:var(--yellow);font-weight:800}
 <script>
 (function(){
 "use strict";
-var KEY = "duckToss.v1";
-var DUCKS = 3, MAX_ROUNDS = 5, MAX_PLAYERS = 6;
+var KEY = "duckToss.v2";
+var DUCKS = 4, MAX_ROUNDS = 5, MAX_PLAYERS = 6;
 var POINTS = [2,1,0]; // inside small circle, ring, outside
 
-var S = load() || { screen:"setup", names:["Player 1","Player 2"], rounds:3, game:null, draft:[null,null,null] };
+var S = load() || { screen:"setup", names:["Player 1","Player 2"], rounds:3, game:null, draft:newDraft() };
 var $app = document.getElementById("app");
 
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function newDraft(){ var a=[]; for(var i=0;i<DUCKS;i++) a.push(null); return a; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 function buzz(){ if(navigator.vibrate) navigator.vibrate(12); }
@@ -173,13 +174,13 @@ function startGame(){
   var schedule=[];
   for(var r=0;r<S.rounds;r++) for(var p=0;p<names.length;p++) schedule.push({r:r,p:p});
   S.game = { names:names, rounds:S.rounds, schedule:schedule, turns:[] };
-  S.draft=[null,null,null]; S.screen="play"; save(); render();
+  S.draft=newDraft(); S.screen="play"; save(); render();
 }
 
 function saveTurn(){
   if(S.draft.some(function(d){return d===null;})) return;
   S.game.turns.push(S.draft.slice());
-  S.draft=[null,null,null];
+  S.draft=newDraft();
   S.screen = finished() ? "result" : "play";
   if(S.screen==="result"){ announce(); } else sSave();
   buzz(); save(); render(); window.scrollTo(0,0);
@@ -203,14 +204,14 @@ function undo(){
 function tieBreak(){
   var t=totals(), best=Math.max.apply(null,t), r=maxRoundIdx()+1;
   t.forEach(function(v,p){ if(v===best) S.game.schedule.push({r:r,p:p}); });
-  S.draft=[null,null,null]; S.screen="play"; save(); render(); window.scrollTo(0,0);
+  S.draft=newDraft(); S.screen="play"; save(); render(); window.scrollTo(0,0);
 }
 
 function playAgain(){
   var n=S.game.names.slice();
   S.names=n; S.rounds=S.game.rounds; startGame();
 }
-function newGame(){ S.game=null; S.screen="setup"; S.draft=[null,null,null]; save(); render(); }
+function newGame(){ S.game=null; S.screen="setup"; S.draft=newDraft(); save(); render(); }
 
 /* ---------- views ---------- */
 function legend(){
@@ -333,7 +334,7 @@ function handle(e){
   else if(a==="duck"){ S.draft[+b.getAttribute("data-d")]=+b.getAttribute("data-v"); buzz(); }
   else if(a==="save"){ return saveTurn(); }
   else if(a==="undo"){ return undo(); }
-  else if(a==="finish"){ if(confirm("End the game now and show the winner?")){ S.screen="result"; S.draft=[null,null,null]; announce(); save(); return render(); } return; }
+  else if(a==="finish"){ if(confirm("End the game now and show the winner?")){ S.screen="result"; S.draft=newDraft(); announce(); save(); return render(); } return; }
   else if(a==="tie"){ return tieBreak(); }
   else if(a==="again"){ return playAgain(); }
   else if(a==="new"){ return newGame(); }
